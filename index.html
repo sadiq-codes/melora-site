@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Melora — Your Skin, Understood</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0D0B0F;
+      --surface: #1A1720;
+      --surface-light: #252230;
+      --primary: #C9A0DC;
+      --primary-dim: #9B72B0;
+      --text: #F5F0FA;
+      --text-muted: #A89BB5;
+      --text-dim: #6B5F7A;
+      --accent: #E8D5F5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      z-index: 9999;
+    }
+
+    .glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,160,220,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(13,11,15,0.7);
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .nav-cta {
+      padding: 10px 28px;
+      border-radius: 100px;
+      background: var(--primary);
+      color: var(--bg);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(201,160,220,0.3);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+    }
+
+    .hero .glow {
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 100px;
+      background: var(--surface);
+      border: 1px solid var(--surface-light);
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(42px, 7vw, 80px);
+      font-weight: 400;
+      line-height: 1.1;
+      max-width: 700px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--text-muted);
+      max-width: 520px;
+      margin-bottom: 48px;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 40px;
+      border-radius: 100px;
+      background: var(--primary);
+      color: var(--bg);
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(201,160,220,0.35);
+    }
+
+    .hero-cta svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    section {
+      padding: 100px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--primary-dim);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(30px, 4.5vw, 48px);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 60px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--surface-light);
+      border-radius: 24px;
+      padding: 40px 32px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .step:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary-dim);
+    }
+
+    .step-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 48px;
+      color: var(--primary);
+      opacity: 0.3;
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .feature {
+      padding: 36px 32px;
+      background: var(--surface);
+      border: 1px solid var(--surface-light);
+      border-radius: 20px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .feature:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-dim);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(201,160,220,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    .feature h3 {
+      font-size: 17px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .feature p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── TRUST ── */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .trust-item {
+      text-align: center;
+      padding: 32px 20px;
+    }
+
+    .trust-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .trust-item h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .trust-item p {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* ── CTA ── */
+    .final-cta {
+      text-align: center;
+      padding: 120px 24px;
+      position: relative;
+    }
+
+    .final-cta .glow {
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .final-cta h2 {
+      margin-bottom: 20px;
+    }
+
+    .final-cta p {
+      color: var(--text-muted);
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--surface-light);
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--primary); }
+
+    footer small {
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--surface-light);
+      margin: 0 auto 60px;
+    }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 16px 20px; }
+      .logo { font-size: 20px; }
+      .nav-cta { padding: 8px 20px; font-size: 13px; }
+      section { padding: 60px 20px; }
+      .step { padding: 28px 24px; }
+      .feature { padding: 28px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav>
+  <div class="logo">Melora</div>
+  <a href="https://apps.apple.com/app/id6760955028" class="nav-cta">Download</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="glow"></div>
+  <div class="badge"><span class="badge-dot"></span> Available on the App Store</div>
+  <h1>Your skin, <em>understood</em></h1>
+  <p class="hero-sub">
+    Take a photo. Get a real analysis — not a filter. Track what's working. See your skin actually change.
+  </p>
+  <a href="https://apps.apple.com/app/id6760955028" class="hero-cta">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+    Download Free
+  </a>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="reveal">
+  <p class="section-label">How it works</p>
+  <h2>Three steps. One minute.</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Take a photo</h3>
+      <p>Snap a quick selfie. No makeup, no filters. Just your face as it is right now.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Get your analysis</h3>
+      <p>AI examines your skin across acne, texture, hydration, oiliness, dark spots, and more. You get a score, a skin age, and a breakdown by zone.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Follow your routine</h3>
+      <p>A morning and evening routine built for your specific skin — with products, ingredients, and steps that actually make sense for you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="reveal">
+  <p class="section-label">What you get</p>
+  <h2>Everything your skin needs<br>in one place</h2>
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">🔬</div>
+      <h3>Real diagnosis, not guesswork</h3>
+      <p>Not just "you have acne." Melora tells you what type, which zones, what's likely causing it, and which ingredients fix it.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📈</div>
+      <h3>Track actual progress</h3>
+      <p>Scan regularly and watch your scores change over time. See exactly what's improving and what still needs work.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🧴</div>
+      <h3>Personalized routines</h3>
+      <p>Morning and night routines that adapt to your skin type, concerns, budget, and what's actually available to you.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">💌</div>
+      <h3>Weekly skin letter</h3>
+      <p>Every Monday, a short letter about your skin — what changed, what's working, and one thing to adjust this week.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🔥</div>
+      <h3>Daily habit tracking</h3>
+      <p>Check off your routine each day. Build a streak. See the connection between consistency and results.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🗓️</div>
+      <h3>30-day transformation</h3>
+      <p>Your first scan becomes your baseline. After 30 days, see a full before-and-after comparison of how far you've come.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="reveal">
+  <p class="section-label">Your data, your control</p>
+  <h2>Built with privacy first</h2>
+  <div class="trust-grid">
+    <div class="trust-item">
+      <div class="trust-icon">🔒</div>
+      <h3>Photos are never sold</h3>
+      <p>Your face photos are used only for your skin analysis. Never for ads. Never shared.</p>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">🗑️</div>
+      <h3>Delete anytime</h3>
+      <p>One tap in settings deletes your entire account and every photo permanently.</p>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">🛡️</div>
+      <h3>Secure by default</h3>
+      <p>All data transmitted over encrypted connections. Your photos never leave our secure servers.</p>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">📋</div>
+      <h3>Clear consent</h3>
+      <p>We tell you exactly what we do with your data before we do it. No surprises.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div class="final-cta reveal">
+  <div class="glow"></div>
+  <p class="section-label">Start today</p>
+  <h2>Your skin is already changing.<br>Now you can <em>see</em> it.</h2>
+  <p>Free to download. Scan your skin in under a minute.</p>
+  <a href="https://apps.apple.com/app/id6760955028" class="hero-cta">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+    Download Free
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="https://gist.github.com/sadiq-codes/943980e787eb5b71d74840b01809972e">Privacy Policy</a>
+    <a href="https://gist.github.com/sadiq-codes/2be6bbad2bbe4f13ba44322f12c0c4f9">Terms of Service</a>
+    <a href="mailto:bbkrmuhdsaddiq@gmail.com">Support</a>
+  </div>
+  <small>&copy; 2026 Melora. All rights reserved.</small>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
